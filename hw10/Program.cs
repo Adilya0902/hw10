@@ -1,28 +1,40 @@
 ﻿using System;
 
-public class BankAccount : IEquatable<BankAccount>
+public class Rational
 {
-    public int Number { get; }
-    public decimal Balance { get; set; }
+    public int Numerator { get; }
+    public int Denominator { get; }
 
-    public BankAccount(int number, decimal balance = 0)
+    public Rational(int num, int den)
     {
-        Number = number;
-        Balance = balance;
+        if (den == 0) throw new DivideByZeroException();
+        if (den < 0) { num = -num; den = -den; }
+        int g = GCD(Math.Abs(num), den);
+        Numerator = num / g;
+        Denominator = den / g;
     }
 
-    public static bool operator ==(BankAccount a, BankAccount b)
-    {
-        if (ReferenceEquals(a, b)) return true;
-        if (a is null || b is null) return false;
-        return a.Number == b.Number && a.Balance == b.Balance;
-    }
+    private static int GCD(int a, int b) => b == 0 ? a : GCD(b, a % b);
 
-    public static bool operator !=(BankAccount a, BankAccount b) => !(a == b);
+    public static Rational operator +(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator + b.Numerator * a.Denominator, a.Denominator * b.Denominator);
+    public static Rational operator -(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator - b.Numerator * a.Denominator, a.Denominator * b.Denominator);
+    public static Rational operator *(Rational a, Rational b) => new Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
+    public static Rational operator /(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
+    public static Rational operator %(Rational a, Rational b) => a - (a / b) * b; // пример
 
-    public bool Equals(BankAccount other) => other != null && this == other;
-    public override bool Equals(object obj) => Equals(obj as BankAccount);
-    public override int GetHashCode() => HashCode.Combine(Number, Balance);
+    public static Rational operator ++(Rational a) => new Rational(a.Numerator + a.Denominator, a.Denominator);
+    public static Rational operator --(Rational a) => new Rational(a.Numerator - a.Denominator, a.Denominator);
 
-    public override string ToString() => $"Счет #{Number}, Баланс: {Balance}";
+    public static bool operator ==(Rational a, Rational b) => a.Numerator * b.Denominator == b.Numerator * a.Denominator;
+    public static bool operator !=(Rational a, Rational b) => !(a == b);
+    public static bool operator <(Rational a, Rational b) => a.Numerator * b.Denominator < b.Numerator * a.Denominator;
+    public static bool operator >(Rational a, Rational b) => a.Numerator * b.Denominator > b.Numerator * a.Denominator;
+    public static bool operator <=(Rational a, Rational b) => a < b || a == b;
+    public static bool operator >=(Rational a, Rational b) => a > b || a == b;
+
+    public static implicit operator double(Rational r) => (double)r.Numerator / r.Denominator;
+    public static implicit operator float(Rational r) => (float)r.Numerator / r.Denominator;
+    public static explicit operator int(Rational r) => r.Numerator / r.Denominator;
+
+    public override string ToString() => $"{Numerator}/{Denominator}";
 }
