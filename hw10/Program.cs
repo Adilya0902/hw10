@@ -1,55 +1,42 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-public class BankAccount
+public class Building
 {
-    private static int _counter = 1000;
-    public int AccountNumber { get; private set; }
-    public decimal Balance { get; private set; }
-    internal BankAccount(decimal initialBalance = 0)
-    {
-        AccountNumber = ++_counter;
-        Balance = initialBalance;
-    }
-
-    public void Deposit(decimal amount) => Balance += amount;
-    public void Withdraw(decimal amount) => Balance -= amount;
-
-    public override string ToString() => $"Счет #{AccountNumber}, Баланс: {Balance}";
+    public int Id { get; private set; }
+    public string Name { get; set; }
+    internal Building(int id, string name) { Id = id; Name = name; }
 }
-public class BankAccountFactory
+
+public class Creator
 {
-    private readonly Dictionary<int, BankAccount> _accounts = new Dictionary<int, BankAccount>();
+    private static readonly Dictionary<int, Building> _buildings = new Dictionary<int, Building>();
+    private static int _nextId = 1;
 
-    public int CreateAccount() => CreateAccount(0);
-    public int CreateAccount(decimal initialBalance)
+    private Creator() { } 
+
+    public static Building CreateBuild(string name)
     {
-        var acc = new BankAccount(initialBalance);
-        _accounts[acc.AccountNumber] = acc;
-        return acc.AccountNumber;
+        var b = new Building(_nextId++, name);
+        _buildings[b.Id] = b;
+        return b;
+    }
+    public static Building CreateBuild(int id, string name)
+    {
+        var b = new Building(id, name);
+        _buildings[b.Id] = b;
+        return b;
     }
 
-    public bool CloseAccount(int accountNumber)
-    {
-        return _accounts.Remove(accountNumber);
-    }
-
-    public BankAccount GetAccount(int number)
-    {
-        _accounts.TryGetValue(number, out var acc);
-        return acc;
-    }
+    public static bool RemoveBuilding(int id) => _buildings.Remove(id);
 }
 
 class Program
 {
     static void Main()
     {
-        var factory = new BankAccountFactory();
-        int num1 = factory.CreateAccount(500);
-        int num2 = factory.CreateAccount(1000);
-        Console.WriteLine($"Созданы счета: {num1}, {num2}");
-        Console.WriteLine(factory.GetAccount(num1));
-        Console.WriteLine("Закрытие счета 1: " + factory.CloseAccount(num1));
+        var b1 = Creator.CreateBuild("Дом 1");
+        var b2 = Creator.CreateBuild(999, "Дом 2");
+        System.Console.WriteLine($"Созданы: {b1.Name}, {b2.Name}");
+        System.Console.WriteLine("Удаление: " + Creator.RemoveBuilding(b1.Id));
     }
 }
