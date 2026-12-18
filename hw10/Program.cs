@@ -1,40 +1,19 @@
 ﻿using System;
 
-public class Rational
+public class Complex
 {
-    public int Numerator { get; }
-    public int Denominator { get; }
+    public double Real { get; }
+    public double Imag { get; }
+    public Complex(double real, double imag) { Real = real; Imag = imag; }
 
-    public Rational(int num, int den)
-    {
-        if (den == 0) throw new DivideByZeroException();
-        if (den < 0) { num = -num; den = -den; }
-        int g = GCD(Math.Abs(num), den);
-        Numerator = num / g;
-        Denominator = den / g;
-    }
+    public static Complex operator +(Complex a, Complex b) => new Complex(a.Real + b.Real, a.Imag + b.Imag);
+    public static Complex operator -(Complex a, Complex b) => new Complex(a.Real - b.Real, a.Imag - b.Imag);
+    public static Complex operator *(Complex a, Complex b) => new Complex(a.Real * b.Real - a.Imag * b.Imag, a.Real * b.Imag + a.Imag * b.Real);
 
-    private static int GCD(int a, int b) => b == 0 ? a : GCD(b, a % b);
+    public static bool operator ==(Complex a, Complex b) => Math.Abs(a.Real - b.Real) < 1e-9 && Math.Abs(a.Imag - b.Imag) < 1e-9;
+    public static bool operator !=(Complex a, Complex b) => !(a == b);
+    public override bool Equals(object obj) => obj is Complex c && this == c;
+    public override int GetHashCode() => HashCode.Combine(Real, Imag);
 
-    public static Rational operator +(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator + b.Numerator * a.Denominator, a.Denominator * b.Denominator);
-    public static Rational operator -(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator - b.Numerator * a.Denominator, a.Denominator * b.Denominator);
-    public static Rational operator *(Rational a, Rational b) => new Rational(a.Numerator * b.Numerator, a.Denominator * b.Denominator);
-    public static Rational operator /(Rational a, Rational b) => new Rational(a.Numerator * b.Denominator, a.Denominator * b.Numerator);
-    public static Rational operator %(Rational a, Rational b) => a - (a / b) * b; // пример
-
-    public static Rational operator ++(Rational a) => new Rational(a.Numerator + a.Denominator, a.Denominator);
-    public static Rational operator --(Rational a) => new Rational(a.Numerator - a.Denominator, a.Denominator);
-
-    public static bool operator ==(Rational a, Rational b) => a.Numerator * b.Denominator == b.Numerator * a.Denominator;
-    public static bool operator !=(Rational a, Rational b) => !(a == b);
-    public static bool operator <(Rational a, Rational b) => a.Numerator * b.Denominator < b.Numerator * a.Denominator;
-    public static bool operator >(Rational a, Rational b) => a.Numerator * b.Denominator > b.Numerator * a.Denominator;
-    public static bool operator <=(Rational a, Rational b) => a < b || a == b;
-    public static bool operator >=(Rational a, Rational b) => a > b || a == b;
-
-    public static implicit operator double(Rational r) => (double)r.Numerator / r.Denominator;
-    public static implicit operator float(Rational r) => (float)r.Numerator / r.Denominator;
-    public static explicit operator int(Rational r) => r.Numerator / r.Denominator;
-
-    public override string ToString() => $"{Numerator}/{Denominator}";
+    public override string ToString() => $"{Real} + {Imag}i";
 }
