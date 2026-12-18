@@ -1,42 +1,69 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 
-public class Book
+class Student
 {
-    public string Title { get; set; }
-    public string Author { get; set; }
-    public string Publisher { get; set; }
-
-    public Book(string title, string author, string publisher)
-    {
-        Title = title; Author = author; Publisher = publisher;
-    }
-    public override string ToString() => $"{Title} — {Author} ({Publisher})";
+    public string Name { get; set; }
+    public string Group { get; set; }
+    public bool IsAbsent { get; set; } 
 }
 
-public class Library
+class Event
 {
-    private readonly List<Book> _books = new List<Book>();
-    public void Add(Book b) => _books.Add(b);
-    public delegate int BookComparer(Book a, Book b);
-
-    public void Sort(BookComparer comparer)
-    {
-        _books.Sort(new Comparison<Book>(comparer));
-    }
-
-    public void Print() => _books.ForEach(Console.WriteLine);
+    public string Name { get; set; }
+    public DateTime Date { get; set; }
+    public List<Student> Participants { get; set; } = new List<Student>();
 }
 
 class Program
 {
+    static readonly string StudentsFile = "students.txt";
+    static readonly string EventsFile = "events.txt";
+
     static void Main()
     {
-        var lib = new Library();
-        lib.Add(new Book("A", "Author2", "Pub1"));
-        lib.Add(new Book("B", "Author1", "Pub2"));
-        lib.Add(new Book("C", "Author3", "Pub1"));
-        lib.Sort((a, b) => string.Compare(a.Author, b.Author));
-        lib.Print();
+        if (!File.Exists(StudentsFile))
+        {
+            File.WriteAllLines(StudentsFile, new[] {
+                "Иван;Группа1",
+                "Петр;Группа1",
+                "Анна;Группа2",
+                "Ольга;Группа2"
+            });
+        }
+
+        var students = File.ReadAllLines(StudentsFile)
+            .Select(l => l.Split(';'))
+            .Select(p => new Student { Name = p[0], Group = p[1] })
+            .ToList();
+        students[0].IsAbsent = true;
+
+        Console.WriteLine("Задача 1: Мероприятия");
+        Console.Write("Название мероприятия: ");
+        string name = Console.ReadLine() ?? "Театральная постановка";
+        Console.Write("Дата (дд.мм.гггг): ");
+        DateTime date = DateTime.TryParse(Console.ReadLine(), out var d) ? d : DateTime.Now;
+        var groups = students.GroupBy(s => s.Group);
+        if (groups.Count() < 2)
+        {
+            Console.WriteLine("Нужно минимум 2 группы!");
+            return;
+        }
+
+        var selected = new List<Student>();
+        foreach (var g in groups)
+        {
+            selected.AddRange(g.Where(s => !s.IsAbsent).Take(3));
+        }
+        
+        using (var sw = new StreamWriter(EventsFile, true))
+        {
+            sw.WriteLine($"{date:dd.MM.yyyy};{name};{string.Join(",", selected.Select(s => $"{s.Name}({s.Group})"))}");
+        }
+
+        Console.WriteLine("Мероприятие сохранено. Участники:");
+        selected.ForEach(s => Console.WriteLine($"{s.Name} ({s.Group})"));
     }
 }
